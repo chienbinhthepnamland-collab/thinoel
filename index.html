@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Út Thi BĐS · Noel xanh nước biển</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; overflow: hidden; background: transparent; }
+  body { pointer-events: none; }
+  .stage {
+    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: min(100vw, 56.25vh); height: min(100vh, 177.777778vw);
+    container-type: inline-size; overflow: hidden; color: #edfaff;
+    --panel-top: 66%;
+  }
+  .guide { display: none; }
+  .preview .guide {
+    display: grid; position: absolute; inset-inline: 2%; place-items: center;
+    border: 1px solid #90d9ff3d; background: linear-gradient(142deg, #173354, #10253c);
+    font: 650 4cqw/1 system-ui, sans-serif;
+  }
+  .camera { top: 2%; bottom: 67%; }
+  .land { top: 35.65%; bottom: calc(101% - var(--panel-top)); }
+  .ice-rail {
+    position: absolute; z-index: 3; top: .65%; bottom: .65%; width: 1.6cqw; overflow: hidden;
+    background: linear-gradient(180deg, #d0f7ff, #128eda 17%, #1954c1a0 48%, #23a8df 82%, #d4faff);
+    clip-path: polygon(0 0, 100% 1.45%, 48% 6%, 48% 94%, 100% 98.55%, 0 100%);
+  }
+  .ice-rail.left { left: .55%; }
+  .ice-rail.right { right: .55%; transform: scaleX(-1); }
+  .ice-rail::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(transparent 41%, #edffff 50%, transparent 59%);
+    animation: rail-glint 4.7s linear infinite;
+  }
+  .ice-rail.right::after { animation-delay: -2.3s; }
+  @keyframes rail-glint { from { transform: translateY(-90%); } to { transform: translateY(90%); } }
+  .ice-top {
+    position: absolute; top: .65%; inset-inline: 2%; height: .55cqw;
+    background: linear-gradient(90deg, #ddfaff, #319afa 16%, transparent 35% 65%, #319afa 84%, #ddfaff);
+    filter: drop-shadow(0 0 .7cqw #339dfd);
+  }
+  .ice-top::after {
+    content: "✦"; position: absolute; left: 50%; top: 0; transform: translate(-50%, -37%);
+    color: #e3fcff; font: 4.4cqw/1 Georgia, serif;
+    text-shadow: 0 0 1.5cqw #60cfff; animation: glimmer 3s ease-in-out infinite alternate;
+  }
+  .ticker {
+    position: absolute; z-index: 3; top: 33%; inset-inline: 1.8%; height: 2.6%;
+    min-height: calc(1.13em + 2px); overflow: hidden;
+    display: flex; align-items: center; border-block: 1px solid #a8e8ffb8;
+    background: linear-gradient(105deg, #05233f, #0a4f88 52%, #08294b);
+    box-shadow: 0 0 1.7cqw #4dc7ff55;
+    font: 740 clamp(9px, 3.6cqw, 42px)/1.13 system-ui, sans-serif;
+  }
+  .ticker-track { display: flex; flex: none; width: max-content; animation: ticker 14s linear infinite; }
+  .ticker-copy {
+    display: flex; flex: none; min-width: 96.4cqw; justify-content: space-around;
+    align-items: center; gap: 2cqw; padding: 0 2.3cqw; white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .ticker-copy strong { color: #9deaff; font-weight: 850; }
+  .ticker-copy .diamond { color: #71d8ff; font-size: .7em; }
+  @keyframes ticker { to { transform: translateX(-50%); } }
+  .winter {
+    position: absolute; inset: var(--panel-top) 1% .55%;
+    overflow: hidden; isolation: isolate;
+    border-top: 1px solid #9fe7fff0;
+    background: radial-gradient(ellipse at 29% 66%, #1070b2 0%, transparent 57%),
+      linear-gradient(147deg, #062b58, #061731 61%, #041022);
+    box-shadow: inset 0 0 4cqw #2c8ff048;
+    display: grid; grid-template-columns: 43% 57%; align-items: center;
+  }
+  .aurora {
+    position: absolute; z-index: -1; left: -20%; top: 4%; width: 136%; height: 72%;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at 60% 41%, #62dfed6b 4%, transparent 60%),
+      radial-gradient(ellipse at 38% 61%, #358fff99 0%, transparent 66%);
+    filter: blur(3cqw); mix-blend-mode: screen;
+    animation: aurora 7s ease-in-out infinite alternate;
+  }
+  @keyframes aurora {
+    from { transform: translate(-7%, 4%) rotate(-9deg) scaleY(.75); }
+    to { transform: translate(10%, -7%) rotate(10deg) scaleY(1.05); }
+  }
+  .winter::after {
+    content: ""; position: absolute; z-index: -1; bottom: -18%; right: -12%; width: 80%; height: 40%;
+    border-top: .28cqw solid #99eaff8c; border-radius: 50%; transform: rotate(-11deg);
+    background: linear-gradient(170deg, #2ba4f064, #0d4e8800 68%);
+    box-shadow: 0 -1.6cqw 2.3cqw #51bff025;
+  }
+  .globe-wrap {
+    position: relative; width: 34cqw; margin-inline: auto;
+    filter: drop-shadow(0 0 1.8cqw #63dfff88);
+  }
+  .globe {
+    position: relative; overflow: hidden; width: 100%; aspect-ratio: 1; border-radius: 50%;
+    border: max(1px, .28cqw) solid #c7f5ff;
+    background:
+      radial-gradient(ellipse at 27% 22%, #bff5ff92 0%, transparent 35%),
+      radial-gradient(ellipse at 65% 69%, #228ecfc0, #0d385d 64%, #081e37);
+    box-shadow: inset -.9cqw -.9cqw 3cqw #b1eaff66, inset .9cqw 1cqw 2cqw #02162f95;
+  }
+  .globe::before {
+    content: ""; position: absolute; z-index: 2; inset: 9% 18% auto 13%; height: 37%;
+    border-radius: 50%; border-top: 1px solid #effdff9f; transform: rotate(-18deg);
+    pointer-events: none;
+  }
+  .globe::after {
+    content: ""; position: absolute; z-index: 1; inset: auto -4% -14%; height: 37%;
+    border-radius: 47% 55% 0 0; background: linear-gradient(177deg, #e3fcff, #57a5da 62%, #3773ac);
+  }
+  .globe-base {
+    position: relative; z-index: 2; width: 76%; margin: -9% auto 0; height: 4.6cqw;
+    border: 1px solid #b5eaff; border-radius: 40% 40% 22% 22%;
+    background: linear-gradient(180deg, #9ee7ff, #236799 49%, #13375c);
+  }
+  .pine {
+    position: absolute; z-index: 1; bottom: 15%; left: 28%; width: 44%; height: 57%;
+    background: linear-gradient(135deg, #e7fcff 3%, #70cfff 34%, #146da9 69%, #114576);
+    clip-path: polygon(50% 0, 73% 34%, 61% 31%, 84% 53%, 69% 50%, 100% 78%, 57% 75%,
+      56% 100%, 44% 100%, 43% 75%, 0 78%, 31% 50%, 16% 53%, 39% 31%, 27% 34%);
+  }
+  .tree-star {
+    position: absolute; z-index: 2; left: 50%; top: 24%; transform: translateX(-50%);
+    color: #fff; font: 4.8cqw/1 Georgia, serif; text-shadow: 0 0 1.2cqw #61e8ff;
+    animation: glimmer 1.8s ease-in-out infinite alternate;
+  }
+  .sleigh-route {
+    position: absolute; z-index: 5; top: 2.4%; left: 0; width: 78cqw; height: 11.5cqw;
+    transform: translateX(-88cqw);
+    animation: sleigh-cross 20s linear .85s infinite;
+  }
+  @keyframes sleigh-cross {
+    0% { transform: translate(-88cqw, 1cqw); }
+    19% { transform: translate(11cqw, -.45cqw); }
+    37%, 100% { transform: translate(106cqw, .75cqw); }
+  }
+  .sleigh-art {
+    position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible;
+    filter: drop-shadow(0 0 .65cqw #74cfff85);
+  }
+  .reindeer-run {
+    animation: reindeer-hop .64s ease-in-out var(--deer-phase, 0s) infinite;
+  }
+  .reindeer-leg, .reindeer-shin {
+    transform-origin: 0 0;
+    animation: reindeer-stride .64s ease-in-out calc(var(--deer-phase, 0s) + var(--leg-phase, 0s)) infinite;
+  }
+  .reindeer-shin { animation-name: reindeer-knee; }
+  @keyframes reindeer-hop {
+    0%, 100% { transform: translateY(1px); }
+    45% { transform: translateY(-5px); }
+    68% { transform: translateY(-2px); }
+  }
+  @keyframes reindeer-stride {
+    0%, 100% { transform: rotate(-29deg); }
+    46% { transform: rotate(34deg); }
+    74% { transform: rotate(7deg); }
+  }
+  @keyframes reindeer-knee {
+    0%, 100% { transform: rotate(-5deg); }
+    57% { transform: rotate(47deg); }
+    80% { transform: rotate(15deg); }
+  }
+  .sled-name {
+    position: absolute; left: 5%; top: 37%;
+    background: linear-gradient(145deg, #104d8d, #052b60);
+    border: 1px solid #c4ecff; border-radius: 1cqw;
+    padding: 1.1cqw 2.2cqw; color: #f1fcff; white-space: nowrap;
+    box-shadow: 0 0 1.1cqw #54bfff9e;
+    font: 820 4.7cqw/1.05 system-ui, sans-serif;
+  }
+  .trail-spark {
+    position: absolute; top: 49%; left: 0; color: #dff8ff;
+    font: 3.6cqw/1 Georgia, serif; text-shadow: 0 0 1.15cqw #68d6ff;
+    animation: glimmer .75s ease-in-out infinite alternate;
+  }
+  .brand { padding-right: 5%; position: relative; }
+  .brand h1 {
+    margin: 0; white-space: nowrap;
+    color: #eeffff; font: 850 8cqw/1.12 system-ui, sans-serif;
+    letter-spacing: -.052em; text-shadow: 0 0 1.85cqw #63c5ff78;
+  }
+  .brand p {
+    margin: 1.4cqw 0 0; color: #b8eaff;
+    font: italic 600 4.2cqw/1.18 Georgia, serif;
+  }
+  .brand::after {
+    content: ""; display: block; width: 77%; height: 1px; margin-top: 2.7cqw;
+    background: linear-gradient(90deg, #b8f2ff, transparent);
+  }
+  .spark {
+    position: absolute; inset: var(--y) auto auto var(--x); color: #e4fbff;
+    font: var(--size)/1 Georgia, serif; text-shadow: 0 0 .85cqw #89e9ff;
+    animation: glimmer 2.7s ease-in-out var(--delay) infinite alternate;
+  }
+  @keyframes glimmer { from { opacity: .28; } to { opacity: 1; } }
+  .snow { position: absolute; z-index: 2; inset: 0; overflow: hidden; }
+  .flake {
+    position: absolute; top: -3%; left: var(--x); width: var(--size); aspect-ratio: 1;
+    display: grid; place-items: center; border-radius: 50%;
+    background: #f6fdff; opacity: var(--alpha);
+    box-shadow: 0 0 0 1px #0b44766b, 0 0 .7cqw #8bdfffbb;
+    animation: snowfall var(--duration) linear var(--delay) infinite;
+  }
+  .flake.crystal {
+    background: transparent; box-shadow: none;
+    color: #f6fdff; font: var(--size)/1 "DejaVu Sans", "Segoe UI Symbol", sans-serif;
+    text-shadow: 0 0 1px #06436e, 0 1px .45cqw #0e457a, 0 0 .95cqw #8cddffc9;
+  }
+  @keyframes snowfall {
+    0% { top: -3%; transform: translateX(0); }
+    50% { transform: translateX(var(--drift)); }
+    100% { top: 104%; transform: translateX(0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .aurora, .ice-rail::after, .ice-top::after, .tree-star, .spark, .trail-spark { animation: none; }
+  }
+</style>
+</head>
+<body>
+<main class="stage">
+  <div class="guide camera">Camera</div><div class="guide land">Video đất</div>
+  <div class="ice-rail left" aria-hidden="true"></div><div class="ice-rail right" aria-hidden="true"></div>
+  <div class="ice-top" aria-hidden="true"></div>
+  <div class="ticker">
+    <div class="ticker-track">
+      <div class="ticker-copy"><span>Út Thi BĐS</span><span class="diamond" aria-hidden="true">◆</span><span>Dép: <strong>0776.398.639</strong></span><span class="diamond" aria-hidden="true">◆</span></div>
+      <div class="ticker-copy" aria-hidden="true"><span>Út Thi BĐS</span><span class="diamond" aria-hidden="true">◆</span><span>Dép: <strong>0776.398.639</strong></span><span class="diamond" aria-hidden="true">◆</span></div>
+    </div>
+  </div>
+  <section class="winter" aria-label="Thiệp Giáng sinh Út Thi BĐS">
+    <div class="aurora" aria-hidden="true"></div>
+    <span class="spark" style="--x:6%;--y:15%;--size:4cqw;--delay:-.8s" aria-hidden="true">✦</span>
+    <span class="spark" style="--x:36%;--y:17%;--size:3cqw;--delay:-1.7s" aria-hidden="true">✧</span>
+    <span class="spark" style="--x:83%;--y:14%;--size:5cqw;--delay:-.25s" aria-hidden="true">✧</span>
+    <span class="spark" style="--x:65%;--y:80%;--size:3.5cqw;--delay:-1s" aria-hidden="true">✦</span>
+    <span class="spark" style="--x:90%;--y:73%;--size:4.6cqw;--delay:-2s" aria-hidden="true">✦</span>
+    <div class="globe-wrap" aria-hidden="true">
+      <div class="globe">
+        <div class="pine"></div><span class="tree-star">✦</span>
+      </div>
+      <div class="globe-base"></div>
+    </div>
+    <div class="brand"><h1>Út Thi BĐS</h1><p>Merry Christmas</p></div>
+  </section>
+  <div class="snow" aria-hidden="true"></div>
+  <div class="sleigh-route" aria-hidden="true">
+    <span class="trail-spark">✦</span>
+    <svg class="sleigh-art" viewBox="0 0 600 90">
+      <defs>
+        <g id="ut-reindeer">
+          <path d="M10 44Q4 41 2 36l10 3" fill="#e7c59a"/>
+          <g transform="translate(19 46)" style="--leg-phase:-0.31s">
+            <g class="reindeer-leg" fill="none" stroke="#ae7c5c" stroke-width="4" stroke-linecap="round">
+              <path d="M0 0 1 11"/>
+              <g transform="translate(1 11)">
+                <path class="reindeer-shin" d="m0 0-3 8 5 2"/>
+              </g>
+            </g>
+          </g>
+          <g transform="translate(49 45)" style="--leg-phase:-0.08s">
+            <g class="reindeer-leg" fill="none" stroke="#ad7858" stroke-width="4" stroke-linecap="round">
+              <path d="M0 0 1 11"/>
+              <g transform="translate(1 11)">
+                <path class="reindeer-shin" d="m0 0-3 8 5 2"/>
+              </g>
+            </g>
+          </g>
+          <g transform="translate(24 46)" style="--leg-phase:0s">
+            <g class="reindeer-leg" fill="none" stroke="#ebbf91" stroke-width="4" stroke-linecap="round">
+              <path d="M0 0 1 11"/>
+              <g transform="translate(1 11)">
+                <path class="reindeer-shin" d="m0 0-3 8 5 2"/>
+              </g>
+            </g>
+          </g>
+          <g transform="translate(54 44)" style="--leg-phase:-0.4s">
+            <g class="reindeer-leg" fill="none" stroke="#e5b385" stroke-width="4" stroke-linecap="round">
+              <path d="M0 0 1 11"/>
+              <g transform="translate(1 11)">
+                <path class="reindeer-shin" d="m0 0-3 8 5 2"/>
+              </g>
+            </g>
+          </g>
+          <ellipse cx="31" cy="42" rx="22" ry="10" fill="#a66d56"/>
+          <path d="M44 42 54 19l11 3-8 26Z" fill="#c18d72"/>
+          <ellipse cx="66" cy="25" rx="12" ry="6.5" fill="#d8a581"/>
+          <path d="m59 21-9-9 11 3m0 4-4-12-6-5m8 9 4-7m4 15 4-12 6-5m-7 10 7-1"
+            fill="none" stroke="#ffe0b3" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="m51 30 10 5" stroke="#8fddff" stroke-width="4"/>
+          <circle cx="69" cy="24" r="1.5" fill="#132338"/>
+          <circle cx="78" cy="25" r="3" fill="#ff617b"/>
+        </g>
+      </defs>
+      <path d="M193 45q39 0 89 13m92-13q69 10 177-7" fill="none" stroke="#d2f3ff" stroke-width="2.4"/>
+      <g transform="translate(409 8)"><g class="reindeer-run" style="--deer-phase:-.19s"><use href="#ut-reindeer"/></g></g>
+      <g transform="translate(512 1)"><g class="reindeer-run" style="--deer-phase:0s"><use href="#ut-reindeer"/></g></g>
+      <path d="M288 48q-8-23 4-27l6-8 9 7q17 3 13 25" fill="#b2dbf1" stroke="#e7fbff" stroke-width="2"/>
+      <path d="M312 51q-4-17 12-23 16-2 25 21" fill="#cc234c"/>
+      <circle cx="328" cy="22" r="11" fill="#f8caa9"/>
+      <path d="M317 22q10 6 22 0-2 14-11 14-8 0-11-14" fill="#fff8e9"/>
+      <path d="M314 19q3-17 14-17 9 0 13 17" fill="#e43157"/>
+      <path d="M315 18h27" stroke="#fff7ef" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="315" cy="7" r="4" fill="#fff7ef"/>
+      <path d="M278 43q38 13 70 7l18-12h13q-8 31-35 34h-37q-19-2-29-29"
+        fill="#176abd" stroke="#d4f6ff" stroke-width="2.7"/>
+      <path d="M305 72v8m45-10v10m-61 0h69q14-1 20-12"
+        fill="none" stroke="#d4f6ff" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+    <span class="sled-name">Út Thi BĐS</span>
+  </div>
+</main>
+<script>
+  const stage = document.querySelector('.stage');
+  const options = new URLSearchParams(location.search);
+  stage.classList.toggle('preview', options.get('preview') === '1');
+  const start = Number(options.get('start'));
+  if (start >= 58 && start <= 74) stage.style.setProperty('--panel-top', start + '%');
+
+  const snow = document.querySelector('.snow');
+  const flakes = document.createDocumentFragment();
+  const random = (min, max) => min + Math.random() * (max - min);
+  for (let i = 0; i < 52; i++) {
+    const flake = document.createElement('span');
+    const crystal = i < 10;
+    const edge = i < 38;
+    const x = edge ? (i % 2 ? random(2, 18) : random(82, 97)) : random(20, 80);
+    const duration = random(9.5, 20);
+    const phase = ((i + .5) / 52 + random(-.06, .06) + 1) % 1;
+    flake.className = crystal ? 'flake crystal' : 'flake';
+    if (crystal) flake.textContent = '❄︎';
+    flake.style.setProperty('--x', x + '%');
+    flake.style.setProperty('--size', (crystal ? random(1.55, 3.2) : random(.32, .74)) + 'cqw');
+    flake.style.setProperty('--alpha', random(.59, .94));
+    flake.style.setProperty('--duration', duration + 's');
+    flake.style.setProperty('--delay', -phase * duration + 's');
+    flake.style.setProperty('--drift', random(-3.5, 3.5) + 'cqw');
+    flakes.append(flake);
+  }
+  snow.append(flakes);
+</script>
+</body>
+</html>
